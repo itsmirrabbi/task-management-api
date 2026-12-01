@@ -1,0 +1,64 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+index bf156dc..c1a26f3 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -2,6 +2,8 @@ services:
+   db:
+     image: mysql:8.4
+     container_name: task-management-db
++    ports:
++      - "3307:3306"
+     environment:
+       MYSQL_ROOT_PASSWORD: root
+       MYSQL_DATABASE: task_management
+diff --git a/pom.xml b/pom.xml
+index 30f4318..5990f69 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -112,6 +112,12 @@
+             <artifactId>spring-security-test</artifactId>
+             <scope>test</scope>
+         </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++        
+ 
+     </dependencies>
+ 
+diff --git a/src/main/java/com/fox/task_management_api/service/TaskService.java b/src/main/java/com/fox/task_management_api/service/TaskService.java
+index f80a7a0..6de56ff 100644
+--- a/src/main/java/com/fox/task_management_api/service/TaskService.java
++++ b/src/main/java/com/fox/task_management_api/service/TaskService.java
+@@ -109,6 +109,19 @@ public class TaskService {
+             String direction) {
+ 
+         String username = getCurrentUsername();
++        if (page < 0) {
++            throw new ResponseStatusException(
++                    HttpStatus.BAD_REQUEST,
++                    "Page number cannot be negative"
++            );
++        }
++
++        if (size <= 0) {
++            throw new ResponseStatusException(
++                    HttpStatus.BAD_REQUEST,
++                    "Page size must be greater than zero"
++            );
++        }
+ 
+         // Allow only valid task fields for sorting
+         if (!List.of("id", "title", "completed", "createdAt", "updatedAt")
+diff --git a/src/test/resources/application-test.properties b/src/test/resources/application-test.properties
+index 4def278..0663cad 100644
+--- a/src/test/resources/application-test.properties
++++ b/src/test/resources/application-test.properties
+@@ -1,4 +1,4 @@
+-spring.datasource.url=jdbc:h2:mem:task_management_test;DB_CLOSE_DELAY=-1
++spring.datasource.url=jdbc:h2:mem:task_management_test;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER
+ spring.datasource.driver-class-name=org.h2.Driver
+ spring.datasource.username=sa
+ spring.datasource.password=

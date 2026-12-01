@@ -109,6 +109,19 @@ public class TaskService {
             String direction) {
 
         String username = getCurrentUsername();
+        if (page < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page number cannot be negative"
+            );
+        }
+
+        if (size <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page size must be greater than zero"
+            );
+        }
 
         // Allow only valid task fields for sorting
         if (!List.of("id", "title", "completed", "createdAt", "updatedAt")
