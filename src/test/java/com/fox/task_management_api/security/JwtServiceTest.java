@@ -11,8 +11,10 @@ import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
 class JwtServiceTest {
+
+    private static final String TEST_SECRET =
+            "jwt-test-secret-key-must-be-at-least-32-bytes-long";
 
     private JwtService jwtService;
 
@@ -23,7 +25,7 @@ class JwtServiceTest {
         ReflectionTestUtils.setField(
                 jwtService,
                 "secret",
-                "test-secret-key-for-local-automated-tests-only"
+                TEST_SECRET
         );
     }
 
@@ -41,7 +43,6 @@ class JwtServiceTest {
         );
     }
 
-
     @Test
     void extractUsername_withInvalidSignature_shouldThrowException() {
 
@@ -50,7 +51,7 @@ class JwtServiceTest {
         ReflectionTestUtils.setField(
                 anotherJwtService,
                 "secret",
-                "another-test-secret-key-for-automated-tests"
+                "another-jwt-test-secret-key-must-also-be-32-bytes"
         );
 
         String token = anotherJwtService.generateToken("alice");
@@ -61,7 +62,6 @@ class JwtServiceTest {
         );
     }
 
-
     @Test
     void extractUsername_withExpiredToken_shouldThrowException() {
 
@@ -71,8 +71,7 @@ class JwtServiceTest {
                 .expiration(new Date(System.currentTimeMillis() - 3600000))
                 .signWith(
                         Keys.hmacShaKeyFor(
-                                "test-secret-key-for-local-automated-tests-only"
-                                        .getBytes(StandardCharsets.UTF_8)
+                                TEST_SECRET.getBytes(StandardCharsets.UTF_8)
                         )
                 )
                 .compact();
@@ -93,6 +92,4 @@ class JwtServiceTest {
                 () -> jwtService.extractUsername(malformedToken)
         );
     }
-
-
 }
