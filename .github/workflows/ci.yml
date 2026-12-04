@@ -31,7 +31,7 @@ jobs:
     env:
       DB_USERNAME: root
       DB_PASSWORD: root
-      JWT_SECRET: 12345678901234567890123456789012
+     
 
     steps:
       - name: Checkout code
