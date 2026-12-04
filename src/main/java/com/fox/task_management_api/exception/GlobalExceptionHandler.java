@@ -1,4 +1,3 @@
-
 package com.fox.task_management_api.exception;
 
 import com.fox.task_management_api.dto.ApiErrorResponse;
@@ -9,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
 
         ApiErrorResponse response = new ApiErrorResponse(
                 Instant.now(),
-              status.value(),
+                status.value(),
                 status.getReasonPhrase(),
                 message,
                 request.getRequestURI()
@@ -54,6 +54,24 @@ public class GlobalExceptionHandler {
                 ex.getReason() != null
                         ? ex.getReason()
                         : status.getReasonPhrase(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResourceFoundException(
+            NoResourceFoundException ex,
+            HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                Instant.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                "The requested resource was not found",
                 request.getRequestURI()
         );
 
