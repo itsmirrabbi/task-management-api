@@ -11,12 +11,13 @@ public class Task {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 100)
     private String title;
-
+    @Column(length = 1000)
     private String description;
-
+    @Column(nullable = false)
     private boolean completed = false;
-
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     public LocalDateTime getCreatedAt() {
@@ -35,7 +36,7 @@ public class Task {
         this.updatedAt = updatedAt;
     }
 
-
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
